@@ -55,6 +55,75 @@ Suppose the sender starts with 5,000.00 USD. The two rows show separate payments
 | Statement | A view of completed movements for one account over an inclusive date range. Each line identifies the counterparty, meaning the account on the other side of the payment. |
 | Net movement | Total incoming credits minus total outgoing debits over the period. It excludes the opening balance. |
 
+## Main flows
+
+### 1. How the service decides whether to pay
+
+[TransferService](src/main/java/lab/TransferService.java) has separate domestic and international methods. The diagram combines their repeated checks and shows where the credit calculation differs.
+
+```mermaid
+flowchart TD
+    Start["Process a new transfer"] --> Lookup{"Both accounts found?"}
+    Lookup -->|No| Error["Throw IllegalArgumentException"]
+    Lookup -->|Yes| Positive{"Positive principal?"}
+    Positive -->|No| Invalid["Reject with INVALID"]
+    Positive -->|Yes| Limit{"Within the 1,000 limit?"}
+    Limit -->|No| Over["Reject with LIMIT"]
+    Limit -->|Yes| Fee["Calculate commission"]
+    Fee --> Route{"Route?"}
+    Route -->|Domestic| Same["Credit equals principal"]
+    Route -->|International| FX["Calculate credit with Exchange.convert"]
+    Same --> Quote["Store fee and credit on Transfer"]
+    FX --> Quote
+    Quote --> Funds{"Balance covers principal?"}
+    Funds -->|No| Short["Reject with FUNDS"]
+    Funds -->|Yes| Pay["Settle the payment"]
+```
+
+A rejection returns the transfer with a reason and leaves both balances unchanged. An unknown account takes a different path. The service throws an exception and a fresh transfer stays `NEW`. Neither path adds a history row or an audit message.
+
+### 2. What happens after the funds check passes
+
+Both routes follow this sequence. The audit message comes before the debit, while the history entry comes after completion.
+
+```mermaid
+sequenceDiagram
+    participant Caller
+    participant S as TransferService
+    participant A as Audit
+    participant From as Source account
+    participant To as Target account
+    participant T as Transfer
+    participant H as History
+    Caller->>S: process(transfer)
+    Note over S,T: Checks pass and the quote is stored
+    S->>A: log route and transfer ID
+    S->>From: debit(principal)
+    S->>To: credit(quoted credit)
+    S->>T: status(COMPLETED)
+    S->>H: append(transfer)
+    S-->>Caller: Return the same transfer
+```
+
+### 3. How a statement is built
+
+[Statement](src/main/java/lab/Statement.java) rejects a date range whose end precedes its start. For a valid range, it reads [History](src/main/java/lab/History.java) once and builds a list of lines in processing order.
+
+```mermaid
+flowchart TD
+    Query["Find transfers involving this account"] --> More{"Another transfer?"}
+    More -->|Yes| Include{"Completed and within both dates?"}
+    Include -->|No| More
+    Include -->|Yes| Side{"Is this the source account?"}
+    Side -->|Yes| Debit["Add a negative line for the principal"]
+    Side -->|No| Credit["Add a positive line for the credited amount"]
+    Debit --> More
+    Credit --> More
+    More -->|No| Summary["Use the lines to calculate incoming, outgoing and net"]
+```
+
+For the international example, the sender’s statement shows −100.00 USD and the recipient’s shows +84.00 EUR. Each statement uses only its own account currency.
+
 ## Run the tests
 
 With JDK 17 and Maven 3.9 installed, run the following command from the repository root.
