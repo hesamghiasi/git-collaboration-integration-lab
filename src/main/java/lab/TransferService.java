@@ -2,6 +2,16 @@ package lab;
 
 import java.math.BigDecimal;
 
+/**
+ * Processes domestic and international payments against a shared account registry.
+ * Both routes check the principal and available funds before posting.
+ * International payments use {@link Exchange} to calculate the target credit.
+ * The service quotes a fee but debits only the principal.
+ *
+ * <p>Each instance keeps its own {@link Audit} and {@link History} in memory.
+ * Use it from one thread and submit each transfer once. The service does
+ * not guard against repeat submissions.
+ */
 public final class TransferService {
     private final Accounts accounts;
     private final Commission commission = new Commission();
