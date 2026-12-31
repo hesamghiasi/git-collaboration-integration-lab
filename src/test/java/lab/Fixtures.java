@@ -5,6 +5,11 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Supplies a fresh account registry and transfer service for each test instance.
+ * The sample accounts support domestic USD payments and transfers to a EUR
+ * account. A fixed business date keeps queries independent of the system clock.
+ */
 class Fixtures {
     final LocalDate day = LocalDate.of(2026, 3, 1);
     final Accounts accounts = new Accounts();
