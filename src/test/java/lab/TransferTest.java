@@ -4,6 +4,12 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Exercises both payment routes through {@link TransferService}.
+ * The tests compare quoted fees and posted balances, check the exact
+ * transfer ceiling and cover refusals for invalid amounts, excessive
+ * principal and insufficient funds.
+ */
 class TransferTest extends Fixtures {
     @Test void crossBorderReceipt() {
         Transfer t = desk.process(payment("x", "100.00", Route.INTERNATIONAL));
