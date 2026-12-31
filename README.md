@@ -21,6 +21,40 @@ Suppose the sender starts with 5,000.00 USD. The two rows show separate payments
 
 **Why does the sender keep 4,900.00 USD?** The starter calculates a 1% fee but deducts only the requested amount. It also uses 0.84 for both exchange directions and truncates fees and converted amounts to two decimal places. These examples describe the current implementation. The [open issues](https://github.com/hesamghiasi/git-collaboration-integration-lab/issues) describe the intended changes.
 
+## Terms used in the code
+
+### Accounts and requests
+
+| Term | Meaning |
+| --- | --- |
+| Customer and account | A customer owns one or more accounts. Each account has an ID, a currency, a balance and an active flag. Freezing an account clears the flag, but the starter does not check it during processing. |
+| Source and target | The source is the sender’s account. The target is the recipient’s account. |
+| Transfer | A payment request with a caller-supplied ID, two account IDs, an amount, a route and a date. The same object also holds the result. |
+| Business date | The date supplied by the caller, used to group payments and select statement entries. |
+| Route | `DOMESTIC` credits the requested amount directly. `INTERNATIONAL` calls the currency converter. The caller chooses the route and the starter does not validate that choice against the currencies. |
+
+### Money and settlement
+
+| Term | Meaning |
+| --- | --- |
+| Principal | The amount the sender requests, expressed in the source currency before fees. |
+| Transfer limit | The largest permitted principal for one payment. The starter accepts exactly 1,000 source currency units and has no daily total. |
+| Commission or fee | The price quoted for processing a transfer, expressed in the source currency. |
+| Exchange rate | The number of target currency units credited per source currency unit. The converter leaves the amount unchanged when currencies match. |
+| Quote | The fee and expected recipient credit stored on the transfer before the funds check. A quote can exist even if the transfer fails. |
+| Settlement | The actual balance changes. A debit reduces the source balance and a credit increases the target balance. |
+
+### Outcomes and records
+
+| Term | Meaning |
+| --- | --- |
+| Status | A transfer starts as `NEW`. A successful payment becomes `COMPLETED`. A business refusal becomes `REJECTED`. The starter does not prevent submitting the same object again. |
+| Rejection reason | `INVALID` means the principal is zero or negative, `LIMIT` means it exceeds the ceiling, and `FUNDS` means the sender cannot cover the debit. |
+| Audit log | A sequence of text messages written just before balances change. A “Sending” message alone does not confirm completion. |
+| History | The service’s list of completed transfers. It holds references to the original objects and supports lookup by account or date. |
+| Statement | A view of completed movements for one account over an inclusive date range. Each line identifies the counterparty, meaning the account on the other side of the payment. |
+| Net movement | Total incoming credits minus total outgoing debits over the period. It excludes the opening balance. |
+
 ## Run the tests
 
 With JDK 17 and Maven 3.9 installed, run the following command from the repository root.
