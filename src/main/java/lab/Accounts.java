@@ -4,6 +4,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
+/**
+ * Registers accounts by unique account ID.
+ * Lookups return the registered objects, so later callers see any changes
+ * to their balances. An unknown ID yields {@code null}.
+ */
 public final class Accounts {
     private final Map<String, Account> entries = new HashMap<>();
 
