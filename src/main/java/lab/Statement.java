@@ -69,5 +69,14 @@ public final class Statement {
         return incoming().subtract(outgoing());
     }
 
+    /**
+     * Describes one payment from the statement account's perspective.
+     *
+     * @param id transfer identifier
+     * @param date business date supplied with the transfer
+     * @param counterparty identifier of the account on the other side of the payment
+     * @param movement signed amount in the statement currency, negative for an
+     *                 outgoing principal and positive for an incoming credit
+     */
     public record Line(String id, LocalDate date, String counterparty, BigDecimal movement) {}
 }
