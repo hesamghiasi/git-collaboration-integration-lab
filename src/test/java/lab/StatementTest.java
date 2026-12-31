@@ -3,6 +3,11 @@ package lab;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Checks how a recipient's statement selects payments by business date
+ * and identifies the sender. Also verifies that a reversed date range
+ * is rejected.
+ */
 class StatementTest extends Fixtures {
     @Test void recipientView() {
         desk.process(payment("one", "20.00", Route.DOMESTIC));
