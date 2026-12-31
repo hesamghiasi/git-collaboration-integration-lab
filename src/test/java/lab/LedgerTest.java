@@ -4,6 +4,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Checks account registration, rejection of zero amounts and history queries.
+ * The history cases exercise both sides of a transfer and verify that
+ * callers cannot clear the returned list.
+ */
 class LedgerTest extends Fixtures {
     @Test void historyIncludesBothSides() {
         desk.process(payment("one", "10.00", Route.DOMESTIC));
