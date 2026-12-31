@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * principal and insufficient funds.
  */
 class TransferTest extends Fixtures {
-    @Test void crossBorderReceipt() {
+    @Test void given5000UsdSenderAnd5000EurRecipientAndInternational100UsdPayment_whenProcessed_thenPaymentCompletesWithFeeUpdatedBalancesAndOneAuditEvent() {
         Transfer t = desk.process(payment("x", "100.00", Route.INTERNATIONAL));
         assertEquals(Status.COMPLETED, t.status());
         money("1.00", t.fee());
@@ -20,24 +20,24 @@ class TransferTest extends Fixtures {
         assertEquals(1, desk.audit().events().size());
     }
 
-    @Test void domesticBoundary() {
+    @Test void given5000UsdSenderAndEmptyRecipientAndDomestic1000UsdPaymentAtLimit_whenProcessed_thenPaymentCompletesWith10UsdFeeAndFullCredit() {
         Transfer t = desk.process(payment("x", "1000.00", Route.DOMESTIC));
         money("10.00", t.fee());
         money("1000.00", local.balance());
         assertEquals(Status.COMPLETED, t.status());
     }
 
-    @Test void overCeiling() {
+    @Test void given5000UsdSenderAndEmptyRecipientAndDomesticPaymentOneCentOver1000UsdLimit_whenProcessed_thenRejectedForLimitWithBalancesUnchanged() {
         denied(payment("x", "1000.01", Route.DOMESTIC), "LIMIT");
         money("5000.00", source.balance());
         money("0.00", local.balance());
     }
 
-    @Test void emptyAccount() {
+    @Test void givenEmptySenderAndRecipientWith5000UsdAndDomesticOneDollarPayment_whenProcessed_thenRejectedForInsufficientFunds() {
         denied(new Transfer("x", "l", "s", BigDecimal.ONE, Route.DOMESTIC, day), "FUNDS");
     }
 
-    @Test void negativePrincipal() {
+    @Test void givenInternationalPaymentOfNegativeOneDollar_whenProcessed_thenRejectedAsInvalid() {
         denied(payment("x", "-1", Route.INTERNATIONAL), "INVALID");
     }
 }
