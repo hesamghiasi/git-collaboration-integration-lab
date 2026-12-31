@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * callers cannot clear the returned list.
  */
 class LedgerTest extends Fixtures {
-    @Test void historyIncludesBothSides() {
+    @Test void givenSameDayDomestic10UsdAndInternational20UsdPaymentsFromOneSender_whenQueryingHistory_thenBothSidesAreIndexedByDateAndAccountAndHistoryIsReadOnly() {
         desk.process(payment("one", "10.00", Route.DOMESTIC));
         desk.process(payment("two", "20.00", Route.INTERNATIONAL));
         assertEquals(2, desk.history().on(day).size());
@@ -20,12 +20,12 @@ class LedgerTest extends Fixtures {
         assertThrows(UnsupportedOperationException.class, () -> desk.history().all().clear());
     }
 
-    @Test void registrationIsUnique() {
+    @Test void givenRegisteredLocalAccount_whenRegisteringItAgain_thenRegistrationFailsAndOwnerHasOneAccount() {
         assertThrows(IllegalArgumentException.class, () -> accounts.register(local));
         assertEquals(List.of(local), accounts.ownedBy(local.owner()));
     }
 
-    @Test void zeroIsRejected() {
+    @Test void givenZeroDollarDomesticPayment_whenProcessed_thenRejectedAsInvalid() {
         denied(payment("zero", "0", Route.DOMESTIC), "INVALID");
     }
 }
