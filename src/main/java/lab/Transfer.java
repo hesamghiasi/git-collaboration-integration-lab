@@ -3,6 +3,13 @@ package lab;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * Carries a payment request and its processing outcome.
+ * The caller supplies account IDs, a principal, a route and a business date.
+ * {@link TransferService#process(Transfer)} updates the same object with
+ * the quote and outcome. A rejected transfer may retain a quote if the
+ * funds check failed after pricing.
+ */
 public final class Transfer {
     private final String id;
     private final String source;
