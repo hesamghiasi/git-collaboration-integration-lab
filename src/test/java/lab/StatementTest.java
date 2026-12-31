@@ -1,0 +1,20 @@
+package lab;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class StatementTest extends Fixtures {
+    @Test void recipientView() {
+        desk.process(payment("one", "20.00", Route.DOMESTIC));
+        Statement view = new Statement(local, desk.history(), day, day);
+        money("20.00", view.net());
+        assertEquals("s", view.lines().get(0).counterparty());
+        assertTrue(new Statement(local, desk.history(), day.minusDays(1), day.minusDays(1))
+                .lines().isEmpty());
+    }
+
+    @Test void backwardsPeriod() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Statement(source, desk.history(), day, day.minusDays(1)));
+    }
+}

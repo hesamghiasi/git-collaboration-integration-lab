@@ -1,0 +1,68 @@
+package lab;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Customer-facing view of booked payments in the account currency. */
+public final class Statement {
+    private final String account;
+    private final Currency currency;
+    private final List<Line> lines;
+
+    public Statement(Account account, History history, LocalDate start, LocalDate end) {
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("Invalid statement period");
+        }
+        this.account = account.id();
+        currency = account.currency();
+        List<Line> selected = new ArrayList<>();
+        for (var row : history.forAccount(this.account)) {
+            if (row.status() != Status.COMPLETED) {
+                continue;
+            }
+            if (row.date().isBefore(start) || row.date().isAfter(end)) {
+                continue;
+            }
+            boolean outgoing = this.account.equals(row.source());
+            String other = outgoing ? row.target() : row.source();
+            BigDecimal movement = outgoing ? row.amount().negate() : row.credit();
+            selected.add(new Line(row.id(), row.date(), other, movement));
+        }
+        lines = List.copyOf(selected);
+    }
+
+    public String account() {
+        return account;
+    }
+
+    public Currency currency() {
+        return currency;
+    }
+
+    public List<Line> lines() {
+        return lines;
+    }
+
+    public BigDecimal incoming() {
+        return lines.stream()
+                .map(Line::movement)
+                .filter(value -> value.signum() > 0)
+                .reduce(new BigDecimal("0.00"), BigDecimal::add);
+    }
+
+    public BigDecimal outgoing() {
+        return lines.stream()
+                .map(Line::movement)
+                .filter(value -> value.signum() < 0)
+                .reduce(new BigDecimal("0.00"), BigDecimal::add)
+                .negate();
+    }
+
+    public BigDecimal net() {
+        return incoming().subtract(outgoing());
+    }
+
+    public record Line(String id, LocalDate date, String counterparty, BigDecimal movement) {}
+}
