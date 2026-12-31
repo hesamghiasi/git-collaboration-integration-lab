@@ -3,6 +3,12 @@ package lab;
 import java.math.BigDecimal;
 import java.util.Objects;
 
+/**
+ * Holds a customer's balance in a single currency.
+ * The opening balance must be nonnegative and representable in cents.
+ * Freezing the account changes its active flag. Callers must check that
+ * flag themselves before posting a debit or credit.
+ */
 public final class Account {
     private final String id;
     private final Customer owner;
