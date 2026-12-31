@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * is rejected.
  */
 class StatementTest extends Fixtures {
-    @Test void recipientView() {
+    @Test void givenDomestic20UsdPaymentToEmptyAccount_whenViewingRecipientStatementsForPaymentDayAndPreviousDay_thenOnlyPaymentDayShowsCreditAndSender() {
         desk.process(payment("one", "20.00", Route.DOMESTIC));
         Statement view = new Statement(local, desk.history(), day, day);
         money("20.00", view.net());
@@ -18,7 +18,7 @@ class StatementTest extends Fixtures {
                 .lines().isEmpty());
     }
 
-    @Test void backwardsPeriod() {
+    @Test void givenEmptySourceHistoryAndEndDateOneDayBeforeStart_whenCreatingStatement_thenIllegalArgumentExceptionIsThrown() {
         assertThrows(IllegalArgumentException.class,
                 () -> new Statement(source, desk.history(), day, day.minusDays(1)));
     }
