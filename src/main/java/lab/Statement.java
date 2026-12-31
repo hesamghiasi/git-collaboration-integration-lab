@@ -5,7 +5,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Customer-facing view of booked payments in the account currency. */
+/**
+ * Summarizes completed transfers for one account over an inclusive date range.
+ * Construction selects matching entries from {@link History} and captures
+ * their movements in processing order. Later transfers do not change the
+ * statement. Net movement excludes the opening balance.
+ */
 public final class Statement {
     private final String account;
     private final Currency currency;
